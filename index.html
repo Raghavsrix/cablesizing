@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cable Sizing Calculator — XLPE Power Cables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1015;
+    --bg-2:#11151c;
+    --panel:#161b24;
+    --panel-2:#1b212c;
+    --line:#262e3a;
+    --line-soft:#1f2630;
+    --text:#e9ecf1;
+    --muted:#8b93a2;
+    --muted-2:#5f6877;
+    --copper:#e08a45;
+    --copper-soft:#c9783a;
+    --copper-glow:rgba(224,138,69,.18);
+    --green:#5fcf8e;
+    --green-bg:rgba(95,207,142,.12);
+    --red:#f0767a;
+    --red-bg:rgba(240,118,122,.12);
+    --amber:#e8c267;
+    --radius:16px;
+    --radius-sm:10px;
+    --font-d:'Sora',sans-serif;
+    --font-b:'Hanken Grotesk',sans-serif;
+    --font-m:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-b);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    background-image:
+      radial-gradient(1100px 500px at 85% -8%, rgba(224,138,69,.10), transparent 60%),
+      radial-gradient(900px 600px at -5% 10%, rgba(70,110,150,.07), transparent 55%);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header{padding:42px 0 28px;border-bottom:1px solid var(--line-soft)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{
+    width:46px;height:46px;border-radius:12px;flex:none;
+    background:linear-gradient(145deg,#1d2530,#11151c);
+    border:1px solid var(--line);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    box-shadow:0 4px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .mark svg{width:26px;height:26px}
+  .brand h1{font-family:var(--font-d);font-weight:700;font-size:1.32rem;letter-spacing:-.02em}
+  .brand .sub{color:var(--muted);font-size:.86rem;margin-top:1px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .badge-std{
+    font-family:var(--font-m);font-size:.7rem;color:var(--muted);
+    border:1px solid var(--line);border-radius:99px;padding:7px 13px;
+    background:var(--bg-2);letter-spacing:.02em;white-space:nowrap;
+  }
+  .badge-std b{color:var(--copper);font-weight:500}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;padding:34px 0 60px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr;gap:22px}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 18px 50px -22px rgba(0,0,0,.7);
+  }
+  .card-pad{padding:24px 26px}
+  .section-title{
+    font-family:var(--font-d);font-size:.74rem;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--copper);margin-bottom:2px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .section-title .n{
+    font-family:var(--font-m);font-size:.66rem;color:var(--muted-2);
+    border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  }
+  .group{padding:22px 26px;border-bottom:1px solid var(--line-soft)}
+  .group:last-of-type{border-bottom:none}
+  .group .hint{color:var(--muted);font-size:.8rem;margin:9px 0 16px;max-width:46ch}
+
+  /* Form fields */
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
+  .field.full{grid-column:1/-1}
+  label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:7px;font-weight:500;letter-spacing:.01em}
+  label .req{color:var(--copper)}
+  .ctrl{
+    width:100%;background:var(--bg);border:1px solid var(--line);
+    color:var(--text);border-radius:var(--radius-sm);padding:11px 13px;
+    font-family:var(--font-m);font-size:.92rem;transition:border-color .15s, box-shadow .15s;
+  }
+  .ctrl:focus{outline:none;border-color:var(--copper-soft);box-shadow:0 0 0 3px var(--copper-glow)}
+  select.ctrl{appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+  }
+  .input-unit{position:relative;display:flex}
+  .input-unit .ctrl{padding-right:54px}
+  .input-unit .u{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    font-family:var(--font-m);font-size:.78rem;color:var(--muted-2);pointer-events:none;
+  }
+
+  /* Segmented toggles */
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:3px;gap:3px;width:100%}
+  .seg button{
+    flex:1;background:none;border:none;color:var(--muted);font-family:var(--font-b);
+    font-size:.83rem;font-weight:600;padding:8px 6px;border-radius:7px;cursor:pointer;
+    transition:all .15s;letter-spacing:.01em;
+  }
+  .seg button.on{background:var(--panel-2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.05),0 6px 16px -8px rgba(0,0,0,.6)}
+  .seg.copper button.on{color:var(--copper)}
+
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .chip{
+    font-family:var(--font-m);font-size:.74rem;color:var(--muted);
+    background:var(--bg);border:1px solid var(--line);border-radius:99px;
+    padding:5px 11px;cursor:pointer;transition:all .15s;
+  }
+  .chip:hover{border-color:var(--copper-soft);color:var(--text)}
+  .chip.on{background:var(--copper-glow);border-color:var(--copper-soft);color:var(--copper)}
+
+  .err{color:var(--red);font-size:.74rem;margin-top:6px;min-height:0;display:none}
+  .field.invalid .ctrl{border-color:var(--red)}
+  .field.invalid .err{display:block}
+
+  .cond-extra{display:none}
+  .cond-extra.show{display:contents}
+
+  /* Actions */
+  .actions{display:flex;gap:12px;padding:22px 26px}
+  .btn{
+    font-family:var(--font-d);font-weight:600;font-size:.94rem;border-radius:var(--radius-sm);
+    padding:13px 20px;cursor:pointer;border:1px solid transparent;transition:all .16s;letter-spacing:.01em;
+  }
+  .btn-primary{
+    flex:1;color:#1a1206;
+    background:linear-gradient(180deg,#f0a05a,var(--copper));
+    box-shadow:0 10px 26px -10px rgba(224,138,69,.7), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(224,138,69,.8), inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{background:var(--bg);border-color:var(--line);color:var(--muted)}
+  .btn-ghost:hover{color:var(--text);border-color:var(--muted-2)}
+
+  /* Result panel */
+  .result-card{position:sticky;top:24px}
+  .result-empty{
+    padding:54px 30px;text-align:center;color:var(--muted-2);
+  }
+  .result-empty svg{width:42px;height:42px;opacity:.5;margin-bottom:16px}
+  .result-empty p{font-size:.9rem;max-width:30ch;margin:0 auto}
+
+  .res-head{padding:26px 28px 22px;border-bottom:1px solid var(--line-soft);position:relative;overflow:hidden}
+  .res-head::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 160px at 80% -40%,var(--copper-glow),transparent 70%);pointer-events:none}
+  .res-label{font-family:var(--font-m);font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .res-size{font-family:var(--font-d);font-weight:700;font-size:2.55rem;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px}
+  .res-size .mm{font-size:1.3rem;color:var(--copper);font-weight:600}
+  .res-spec{color:var(--muted);font-size:.9rem;font-family:var(--font-m)}
+  .res-bind{
+    display:inline-flex;align-items:center;gap:7px;margin-top:16px;
+    font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:99px;
+    background:var(--bg-2);border:1px solid var(--line);
+  }
+  .res-bind .dot{width:7px;height:7px;border-radius:99px;background:var(--copper)}
+
+  .res-warn{background:var(--red-bg);border:1px solid rgba(240,118,122,.3);color:#f3a0a3;
+    margin:18px 28px 0;padding:12px 14px;border-radius:var(--radius-sm);font-size:.83rem}
+
+  .checks{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding:22px 28px}
+  .check{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 13px;text-align:center}
+  .check .ico{width:26px;height:26px;border-radius:99px;display:grid;place-items:center;margin:0 auto 8px;font-weight:700;font-size:.9rem}
+  .check.pass .ico{background:var(--green-bg);color:var(--green)}
+  .check.fail .ico{background:var(--red-bg);color:var(--red)}
+  .check.na .ico{background:var(--line);color:var(--muted-2)}
+  .check .t{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .check .v{font-family:var(--font-m);font-size:.78rem;margin-top:4px;color:var(--text)}
+
+  .summary-row{display:flex;justify-content:space-between;padding:11px 28px;font-size:.86rem;border-top:1px solid var(--line-soft)}
+  .summary-row .k{color:var(--muted)}
+  .summary-row .val{font-family:var(--font-m);color:var(--text)}
+
+  /* Steps accordion */
+  .steps-toggle{
+    width:100%;background:var(--bg-2);border:none;border-top:1px solid var(--line-soft);
+    color:var(--text);font-family:var(--font-d);font-weight:600;font-size:.9rem;
+    padding:16px 28px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    transition:background .15s;
+  }
+  .steps-toggle:hover{background:var(--panel-2)}
+  .steps-toggle .chev{transition:transform .25s;color:var(--copper)}
+  .steps-toggle.open .chev{transform:rotate(90deg)}
+  .steps-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .steps-inner{padding:6px 28px 28px}
+
+  .step{border-left:2px solid var(--line);padding:4px 0 22px 20px;position:relative}
+  .step:last-child{padding-bottom:6px}
+  .step::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:99px;background:var(--copper);box-shadow:0 0 0 4px var(--bg-2)}
+  .step h4{font-family:var(--font-d);font-size:.9rem;font-weight:600;margin-bottom:4px}
+  .step .desc{color:var(--muted);font-size:.82rem;margin-bottom:10px}
+  .formula{
+    background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;
+    padding:11px 13px;font-family:var(--font-m);font-size:.82rem;color:#cdd3dc;
+    margin:8px 0;overflow-x:auto;white-space:nowrap;
+  }
+  .formula .hl{color:var(--copper)}
+  .formula .res{color:var(--green)}
+  .ftable{width:100%;border-collapse:collapse;margin:8px 0;font-size:.78rem}
+  .ftable td{padding:5px 10px;border-bottom:1px solid var(--line-soft);font-family:var(--font-m)}
+  .ftable td:first-child{color:var(--muted);font-family:var(--font-b)}
+  .ftable td:last-child{text-align:right;color:var(--text)}
+  .verdict{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;margin-top:8px;padding:4px 10px;border-radius:6px}
+  .verdict.ok{background:var(--green-bg);color:var(--green)}
+  .verdict.no{background:var(--red-bg);color:var(--red)}
+
+  /* sweep table */
+  .sweep{margin-top:10px;border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}
+  .sweep table{width:100%;border-collapse:collapse;font-size:.74rem}
+  .sweep th{background:var(--bg-2);color:var(--muted);font-weight:600;text-align:right;padding:7px 9px;font-family:var(--font-b);letter-spacing:.02em}
+  .sweep th:first-child{text-align:left}
+  .sweep td{padding:6px 9px;text-align:right;font-family:var(--font-m);border-top:1px solid var(--line-soft)}
+  .sweep td:first-child{text-align:left}
+  .sweep tr.pick{background:var(--copper-glow)}
+  .sweep tr.pick td{color:var(--copper)}
+  .sweep .yes{color:var(--green)}
+  .sweep .no{color:var(--red)}
+
+  footer{border-top:1px solid var(--line-soft);padding:24px 0 50px;color:var(--muted-2);font-size:.78rem;line-height:1.6}
+  footer b{color:var(--muted)}
+  .disclaimer{max-width:74ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f0a05a"/><stop offset="1" stop-color="#c9783a"/></linearGradient></defs>
+            <path d="M3 8h4l2 8 3-12 2 8h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Cable Sizing Calculator</h1>
+          <div class="sub">XLPE power-cable sizing — current, voltage drop &amp; short-circuit checks</div>
+        </div>
+      </div>
+      <div class="badge-std">Methodology: <b>EIL 8-1650-0020 Rev.3</b></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ INPUT ============ -->
+    <div class="card">
+      <div class="group">
+        <div class="section-title"><span class="n">01</span> Load</div>
+        <div class="hint">Define the electrical load you need to feed.</div>
+        <div class="fields">
+          <div class="field">
+            <label>Power <span class="req">*</span></label>
+            <div class="input-unit">
+              <input class="ctrl" id="power" type="number" value="75" step="any" min="0">
+              <span class="u" id="powerUnit">kW</span>
+            </div>
+            <div class="err">Enter a positive power value.</div>
+          </div>
+          <div class="field">
+            <label>Power unit</label>
+            <div class="seg" id="powerUnitSeg">
+              <button class="on" data-v="kW">kW</button>
+              <button data-v="W">W</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label>System voltage <span class="req">*</span></label>
+            <div class="input-unit">
+              <input class="ctrl" id="voltage" type="number" value="415" step="any" min="1">
+              <span class="u">V</span>
+            </div>
+            <div class="chips" id="vChips">
+              <span class="chip on" data-v="415">415 V</span>
+              <span class="chip" data-v="3300">3.3 kV</span>
+              <span class="chip" data-v="6600">6.6 kV</span>
+              <span class="chip" data-v="11000">11 kV</span>
+              <span class="chip" data-v="33000">33 kV</span>
+            </div>
+            <div class="err">Enter a valid voltage.</div>
+          </div>
+          <div class="field">
+            <label>Load type</label>
+            <select class="ctrl" id="loadType">
+              <option value="motor">Motor</option>
+              <option value="feeder">Power feeder / general</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Power factor (cosθ)</label>
+            <input class="ctrl" id="pf" type="number" value="0.86" step="0.01" min="0.1" max="1">
+            <div class="err">Must be between 0.1 and 1.0.</div>
+          </div>
+          <div class="field" id="effField">
+            <label>Efficiency (η)</label>
+            <input class="ctrl" id="eff" type="number" value="0.95" step="0.01" min="0.1" max="1">
+            <div class="err">Must be between 0.1 and 1.0.</div>
+          </div>
+          <div class="field">
+            <label>Run length <span class="req">*</span></label>
+            <div class="input-unit">
+              <input class="ctrl" id="length" type="number" value="200" step="any" min="0">
+              <span class="u">m</span>
+            </div>
+            <div class="err">Enter a positive length.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-title"><span class="n">02</span> Cable &amp; Installation</div>
+        <div class="hint">Conductor, construction and how the cable is laid.</div>
+        <div class="fields">
+          <div class="field full">
+            <label>Sizing mode</label>
+            <div class="seg" id="modeSeg">
+              <button class="on" data-v="auto">Auto-size cable</button>
+              <button data-v="fixed">Fixed size — find runs</button>
+            </div>
+          </div>
+          <div class="field full" id="fixedSizeField" style="display:none">
+            <label>Fixed cable size (per run)</label>
+            <select class="ctrl" id="fixedSize"></select>
+          </div>
+          <div class="field">
+            <label>Conductor material</label>
+            <div class="seg copper" id="matSeg">
+              <button class="on" data-v="al">Aluminium</button>
+              <button data-v="cu">Copper</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Cores</label>
+            <select class="ctrl" id="cores">
+              <option value="multi">3 / 4 / 5-core (multicore)</option>
+              <option value="two">2-core</option>
+              <option value="single">Single-core (3-ph set)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Installation method</label>
+            <select class="ctrl" id="install">
+              <option value="tray">Above ground — overhead trays</option>
+              <option value="ground">Buried directly in ground</option>
+              <option value="trench">RCC trench on racks (no sand)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cables grouped together</label>
+            <input class="ctrl" id="group" type="number" value="9" step="1" min="1">
+            <div class="err">Enter 1 or more.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-title"><span class="n">03</span> Conditions</div>
+        <div class="hint">Site temperature and (for buried cables) soil &amp; depth.</div>
+        <div class="fields">
+          <div class="field" id="tempField">
+            <label id="tempLabel">Ambient air temperature</label>
+            <div class="input-unit">
+              <input class="ctrl" id="temp" type="number" value="45" step="1">
+              <span class="u">°C</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Voltage-drop limit</label>
+            <div class="input-unit">
+              <input class="ctrl" id="vdLimit" type="number" value="5.5" step="0.1" min="0.1">
+              <span class="u">%</span>
+            </div>
+          </div>
+          <div class="cond-extra" id="groundExtra">
+            <div class="field">
+              <label>Soil thermal resistivity</label>
+              <div class="input-unit">
+                <input class="ctrl" id="soil" type="number" value="1.5" step="0.1" min="1">
+                <span class="u">°C·m/W</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Depth of laying</label>
+              <div class="input-unit">
+                <input class="ctrl" id="depth" type="number" value="1200" step="50" min="500">
+                <span class="u">mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-title"><span class="n">04</span> Short Circuit <span style="color:var(--muted-2);font-family:var(--font-b);text-transform:none;letter-spacing:0;font-weight:400">— optional</span></div>
+        <div class="hint">Leave fault current blank to skip this check.</div>
+        <div class="fields">
+          <div class="field">
+            <label>Fault current</label>
+            <div class="input-unit">
+              <input class="ctrl" id="fault" type="number" placeholder="—" step="any" min="0">
+              <span class="u">kA</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Fault clearing time</label>
+            <select class="ctrl" id="ftime">
+              <option value="0.2">0.2 s — motor / transformer feeder</option>
+              <option value="0.3">0.3 s — capacitor feeder</option>
+              <option value="0.6">0.6 s — HV inter-switchboard</option>
+              <option value="0.4">0.4 s</option>
+              <option value="0.8">0.8 s</option>
+              <option value="1.0">1.0 s</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="calcBtn">Calculate Cable Size</button>
+        <button class="btn btn-ghost" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <!-- ============ RESULT ============ -->
+    <div class="card result-card" id="resultCard">
+      <div class="result-empty" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h3l2 9 3-14 2 9 1-4h4"/>
+        </svg>
+        <p>Enter your load details and press <b style="color:var(--copper)">Calculate</b> to size the cable.</p>
+      </div>
+      <div id="resultContent" style="display:none"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p class="disclaimer">
+      <b>Disclaimer.</b> This tool is for preliminary sizing and educational use, implementing the methodology of the EIL Design Guide for Cable Sizing (8-1650-0020 Rev.3) for XLPE-insulated cables at 90 °C conductor temperature. Embedded ratings cover 1.1 kV (MV) multicore and single-core cables; derating, R₂₀ and reactance data are drawn from the guide's tables. Results are approximate and must be verified by a qualified engineer against the governing standard, manufacturer data and the specific project specification before use. Voltage-drop is evaluated for steady-state full-load conditions only.
+    </p>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   DATA  (from EIL 8-1650-0020 Rev.3)
+   ============================================================ */
+const SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
+
+// Current ratings (A): [Cu-ground, Al-ground, Cu-air, Al-air]
+const RATINGS = {
+  // Table 10 — three single core (3-phase set)
+  single:{
+    1.5:[22,17,20,15],2.5:[30,24,27,21],4:[39,31,35,27],6:[49,39,44,35],10:[65,51,60,47],
+    16:[85,66,82,64],25:[110,86,110,84],35:[130,100,130,105],50:[155,120,165,130],
+    70:[190,140,205,155],95:[220,175,245,190],120:[250,195,280,220],150:[280,220,320,250],
+    185:[305,240,370,290],240:[345,270,425,335],300:[375,295,475,380],400:[400,325,550,435],
+    500:[425,345,590,480],630:[470,390,660,550]
+  },
+  // Table 11 — two core
+  two:{
+    1.5:[23,18,20,16],2.5:[32,25,27,21],4:[41,32,35,27],6:[50,40,45,35],10:[70,55,60,47],
+    16:[90,70,78,59],25:[115,90,105,78],35:[140,110,125,99],50:[165,135,155,125],
+    70:[205,160,195,150],95:[240,190,230,185],120:[275,210,265,210],150:[310,240,305,240],
+    185:[350,275,350,275],240:[405,320,410,325],300:[450,355,465,365],400:[490,385,530,420]
+  },
+  // Table 12 — three/four/five core (multicore)
+  multi:{
+    1.5:[21,16,17,13],2.5:[27,21,24,18],4:[36,28,30,23],6:[45,35,39,30],10:[60,46,52,40],
+    16:[77,60,66,51],25:[99,76,90,70],35:[120,92,110,86],50:[145,110,135,105],
+    70:[175,135,165,130],95:[210,165,200,155],120:[240,185,230,180],150:[270,210,265,205],
+    185:[300,235,305,240],240:[345,275,355,280],300:[385,305,400,315],400:[425,335,455,375]
+  }
+};
+
+// R20 (ohm/km) [Cu, Al] consistent with EIL Tables 42 & 45; X (ohm/km) from Table 25
+const ELEC = {
+  1.5:[12.1,18.1,0.108], 2.5:[7.41,12.1,0.105], 4:[4.61,7.41,0.101], 6:[3.08,4.61,0.0942],
+  10:[1.83,3.08,0.0893], 16:[1.15,1.91,0.0862], 25:[0.727,1.20,0.0853], 35:[0.524,0.868,0.0827],
+  50:[0.387,0.641,0.0797], 70:[0.268,0.443,0.0771], 95:[0.193,0.320,0.0767], 120:[0.153,0.253,0.0744],
+  150:[0.124,0.206,0.0744], 185:[0.0991,0.164,0.0744], 240:[0.0754,0.125,0.0740], 300:[0.0601,0.100,0.0732],
+  400:[0.0470,0.0778,0.0727], 500:[0.0366,0.0605,0.0730], 630:[0.0283,0.0469,0.0730]
+};
+
+const ALPHA = {cu:0.00393, al:0.00403};
+const K_SC  = {cu:143, al:94};
+
+// Derating sub-factor tables (key->factor); linear interpolation between keys
+const T_air    = {25:1.14,30:1.10,35:1.05,40:1.00,45:0.95,50:0.89,55:0.84,60:0.77}; // Table 14
+const T_ground = {15:1.12,20:1.08,25:1.04,30:1.00,35:0.96,40:0.91,45:0.87,50:0.82}; // Table 15
+const T_soil   = {1.0:1.18,1.2:1.10,1.5:1.00,2.0:0.88,2.5:0.80,3.0:0.73};           // Table 18 (rep.)
+const Cg_ground= {1:1.00,2:0.80,3:0.68,4:0.60,6:0.51,9:0.44,12:0.40};               // Table 20 tier touching
+const Cg_air   = {1:1.00,2:0.84,3:0.80,6:0.75,9:0.73};                              // Table 23 racks touching
+// Depth factors (mm->factor) by size band, multicore (Table 13)
+const Depth = {
+  le25:   {750:1.00,900:0.98,1050:0.98,1200:0.97,1500:0.95,1800:0.93,2000:0.93},
+  mid:    {750:1.00,900:0.98,1050:0.97,1200:0.95,1500:0.93,1800:0.92,2000:0.91},
+  gt300:  {750:1.00,900:0.98,1050:0.96,1200:0.95,1500:0.93,1800:0.91,2000:0.90}
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function interp(table, x){
+  const keys = Object.keys(table).map(Number).sort((a,b)=>a-b);
+  if(x<=keys[0]) return table[keys[0]];
+  if(x>=keys[keys.length-1]) return table[keys[keys.length-1]];
+  for(let i=0;i<keys.length-1;i++){
+    if(x>=keys[i] && x<=keys[i+1]){
+      const t=(x-keys[i])/(keys[i+1]-keys[i]);
+      return table[keys[i]] + t*(table[keys[i+1]]-table[keys[i]]);
+    }
+  }
+  return table[keys[keys.length-1]];
+}
+function depthFactor(size, mm){
+  const band = size<=25 ? Depth.le25 : (size>300 ? Depth.gt300 : Depth.mid);
+  return interp(band, mm);
+}
+const f2=(n)=>Number(n).toFixed(2);
+const f3=(n)=>Number(n).toFixed(3);
+const f4=(n)=>Number(n).toFixed(4);
+const sig=(n)=> Math.abs(n)>=1?Number(n).toFixed(1):Number(n).toPrecision(3);
+
+/* ============================================================
+   UI STATE
+   ============================================================ */
+const S = {powerUnit:'kW', mat:'al', mode:'auto'};
+
+// Populate fixed-size dropdown from the rating table for the chosen cores
+function populateFixedSizes(){
+  const cores=document.getElementById('cores').value;
+  const sel=document.getElementById('fixedSize');
+  const prev=sel.value;
+  const keys=Object.keys(RATINGS[cores]).map(Number).sort((a,b)=>a-b);
+  sel.innerHTML=keys.map(k=>`<option value="${k}">${k} mm²</option>`).join('');
+  if(keys.map(String).includes(prev)) sel.value=prev;
+  else sel.value=String(keys.includes(95)?95:keys[Math.floor(keys.length/2)]);
+}
+
+// Sizing-mode toggle
+document.querySelectorAll('#modeSeg button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.mode=b.dataset.v;
+    document.getElementById('fixedSizeField').style.display = S.mode==='fixed'?'block':'none';
+  };
+});
+document.getElementById('cores').addEventListener('change',populateFixedSizes);
+populateFixedSizes();
+
+// Power unit toggle
+document.querySelectorAll('#powerUnitSeg button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#powerUnitSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.powerUnit=b.dataset.v;
+    document.getElementById('powerUnit').textContent=b.dataset.v;
+  };
+});
+// Material toggle
+document.querySelectorAll('#matSeg button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#matSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.mat=b.dataset.v;
+  };
+});
+// Voltage chips
+document.querySelectorAll('#vChips .chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('#vChips .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+    document.getElementById('voltage').value=c.dataset.v;
+  };
+});
+document.getElementById('voltage').addEventListener('input',()=>{
+  document.querySelectorAll('#vChips .chip').forEach(x=>x.classList.remove('on'));
+});
+// Load type -> efficiency relevance + default VD limit
+document.getElementById('loadType').addEventListener('change',e=>{
+  const motor=e.target.value==='motor';
+  document.getElementById('effField').style.opacity=motor?1:.45;
+  document.getElementById('eff').disabled=!motor;
+  document.getElementById('vdLimit').value=motor?5.5:5.0;
+});
+// Install method -> show soil/depth + temp label
+function syncInstall(){
+  const v=document.getElementById('install').value;
+  const ground=v==='ground';
+  document.getElementById('groundExtra').classList.toggle('show',ground);
+  document.getElementById('tempLabel').textContent= ground?'Ground temperature':'Ambient air temperature';
+  if(ground && document.getElementById('temp').value==='45') document.getElementById('temp').value=35;
+  if(!ground && document.getElementById('temp').value==='35') document.getElementById('temp').value=45;
+}
+document.getElementById('install').addEventListener('change',syncInstall);
+syncInstall();
+
+/* ============================================================
+   VALIDATION
+   ============================================================ */
+function num(id){return parseFloat(document.getElementById(id).value);}
+function setInvalid(id,bad){document.getElementById(id).closest('.field').classList.toggle('invalid',bad);}
+function validate(){
+  let ok=true;
+  const checks=[
+    ['power', v=>v>0],['voltage', v=>v>0],['pf', v=>v>=0.1&&v<=1],
+    ['length', v=>v>0],['group', v=>v>=1]
+  ];
+  const motor=document.getElementById('loadType').value==='motor';
+  if(motor) checks.push(['eff', v=>v>=0.1&&v<=1]);
+  checks.forEach(([id,test])=>{
+    const v=num(id); const bad=isNaN(v)||!test(v);
+    setInvalid(id,bad); if(bad) ok=false;
+  });
+  return ok;
+}
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+function compute(){
+  const mat=S.mat; const matName=mat==='cu'?'Copper':'Aluminium';
+  const mode=S.mode; // 'auto' | 'fixed'
+  const P = S.powerUnit==='kW'? num('power')*1000 : num('power');
+  const V = num('voltage');
+  const pf= num('pf');
+  const motor=document.getElementById('loadType').value==='motor';
+  const eff= motor? num('eff') : 1;
+  const L = num('length');
+  const coreSel=document.getElementById('cores').value;
+  const install=document.getElementById('install').value;
+  const grp=Math.round(num('group'));
+  const temp=num('temp');
+  const vdLimit=num('vdLimit');
+  const soil=num('soil');
+  const depth=num('depth');
+  const fixedSize=parseFloat(document.getElementById('fixedSize').value);
+  const faultRaw=document.getElementById('fault').value;
+  const hasFault=faultRaw!==''&&!isNaN(parseFloat(faultRaw))&&parseFloat(faultRaw)>0;
+  const Ifault=hasFault?parseFloat(faultRaw)*1000:0;
+  const t=parseFloat(document.getElementById('ftime').value);
+
+  const sinTheta=Math.sqrt(Math.max(0,1-pf*pf));
+  const Iload = P/(Math.sqrt(3)*V*pf*eff);
+
+  const inGround = (install==='ground');
+  const matIdx = mat==='cu'?0:1;
+  const ratingIdx = inGround? matIdx : matIdx+2;
+
+  // derating factor breakdown
+  let C, dr={};
+  if(install==='ground'){
+    dr.Cs=interp(T_ground,temp); dr.Cg=interp(Cg_ground,grp); dr.Ct=interp(T_soil,soil);
+    dr.depthVaries=true; C=null;
+  } else if(install==='tray'){
+    dr.Ca=interp(T_air,temp); dr.Cg=interp(Cg_air,grp); dr.Cr=1.0; C=dr.Ca*dr.Cg*dr.Cr;
+  } else {
+    dr.Ca=interp(T_air,temp); dr.Cg=interp(Cg_air,grp); C=dr.Ca*dr.Cg;
+  }
+
+  const table=RATINGS[coreSel];
+  const alpha=ALPHA[mat]; const tempCorr=1+alpha*(90-20);
+
+  // Evaluate one candidate (a given size with a given number of parallel runs)
+  function evalCandidate(size, runs){
+    if(!table[size]) return null;
+    const base=table[size][ratingIdx];
+    let Csize=C, Cd=null;
+    if(install==='ground'){ Cd=depthFactor(size,depth); Csize=dr.Cs*dr.Cg*Cd*dr.Ct; }
+    const IeffPer=base*Csize;          // effective capacity of ONE cable
+    const totalCap=IeffPer*runs;       // capacity of all parallel runs
+    const Iper=Iload/runs;             // current carried by ONE cable
+    const passI = totalCap>=Iload;
+
+    const [r20cu,r20al,x]=ELEC[size];
+    const r20=mat==='cu'?r20cu:r20al;
+    const r90=r20*tempCorr;
+    const Rm=r90/1000, Xm=x/1000;
+    const VdSingle=(Iload*Rm*pf + Iload*Xm*sinTheta)*L*Math.sqrt(3); // drop with 1 run
+    const totVd=VdSingle/runs;          // parallel runs divide the drop by n
+    const pctVd=totVd/V*100;
+    const passVd=pctVd<=vdLimit;
+
+    const SminCable = hasFault? (Iper*Math.sqrt(t))/K_SC[mat] : null; // per-cable share
+    const passSC = SminCable===null? null : (size>=SminCable);
+
+    const passAll = passI && passVd && (passSC!==false);
+    return {size,runs,base,C:Csize,Cd,IeffPer,Ieff:totalCap,totalCap,Iper,
+            r90,x,VdSingle,totVd,pctVd,SminCable,passI,passVd,passSC,passAll,
+            metric: mode==='fixed'? runs : size};
+  }
+
+  const rows=[]; let pick=null;
+  if(mode==='fixed'){
+    const maxRuns=8;
+    for(let n=1;n<=maxRuns;n++){
+      const r=evalCandidate(fixedSize,n);
+      if(!r) break;
+      rows.push(r);
+      if(r.passAll && !pick) pick=r;
+    }
+  } else {
+    for(const size of SIZES){
+      const r=evalCandidate(size,1);
+      if(!r) continue;
+      rows.push(r);
+      if(r.passAll && !pick) pick=r;
+    }
+  }
+
+  const binding = pick? bindingReason(rows,pick,hasFault,mode) : '';
+  const Smin = hasFault? (Iload*Math.sqrt(t))/K_SC[mat] : null; // single-run reference
+
+  return {mode,fixedSize,Iload,P,V,pf,sinTheta,eff,motor,matName,mat,L,coreSel,install,grp,temp,
+          vdLimit,soil,depth,dr,C,rows,pick,Smin,hasFault,Ifault,t,tempCorr,alpha,binding};
+}
+
+function bindingReason(rows,pick,hasFault,mode){
+  const byI = rows.find(r=>r.passI);
+  const byVd= rows.find(r=>r.passVd);
+  const bySC= !hasFault?null:rows.find(r=>r.passSC);
+  const mI = byI?byI.metric:Infinity;
+  const mVd= byVd?byVd.metric:Infinity;
+  const mSC= bySC?bySC.metric:0;
+  const m=Math.max(mI,mVd,mSC);
+  const reasons=[];
+  if(mI===m) reasons.push('current capacity');
+  if(mVd===m) reasons.push('voltage drop');
+  if(hasFault && mSC===m) reasons.push('short-circuit');
+  const what = mode==='fixed'? 'runs set by ' : 'Limited by ';
+  return reasons.length? (mode==='fixed'?'Runs set by ':'Limited by ')+reasons.join(' & ')
+                       : (mode==='fixed'?'Runs set by current capacity':'Limited by current capacity');
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(d){
+  const el=document.getElementById('resultContent');
+  document.getElementById('emptyState').style.display='none';
+  el.style.display='block';
+
+  const coreName={multi:'multicore',two:'2-core',single:'single-core'}[d.coreSel];
+  const instName={ground:'buried in ground',tray:'in overhead trays',trench:'in RCC trench'}[d.install];
+
+  let head;
+  if(d.pick){
+    const runs=d.pick.runs;
+    const sizeLabel = (d.mode==='fixed' && runs>1)? `${runs} × ${d.pick.size}` : `${d.pick.size}`;
+    const runLine = d.mode==='fixed'
+      ? `${runs} parallel run${runs>1?'s':''} per phase · ${coreName} · ${d.matName}`
+      : `${coreName} · ${d.matName} · XLPE`;
+    const label = d.mode==='fixed'? 'Required parallel runs' : 'Recommended cable size';
+    head=`
+    <div class="res-head">
+      <div class="res-label">${label}</div>
+      <div class="res-size">${sizeLabel} <span class="mm">mm²</span></div>
+      <div class="res-spec">${runLine}</div>
+      <div class="res-bind"><span class="dot"></span>${d.binding}</div>
+    </div>`;
+  } else {
+    const msg = d.mode==='fixed'
+      ? `Even 8 parallel runs of ${d.fixedSize} mm² do not satisfy all checks here. Use a larger cable size, reduce the run length or grouping, or raise the system voltage.`
+      : `No standard size up to 630 mm² satisfies all checks under these conditions. Try the “Fixed size — find runs” mode to use parallel runs, change the installation method, or reduce the run length / grouping.`;
+    const big = d.mode==='fixed'? 'No feasible number of runs' : 'No single size passes';
+    head=`
+    <div class="res-head">
+      <div class="res-label">Result</div>
+      <div class="res-size" style="font-size:1.5rem">${big}</div>
+      <div class="res-spec">${d.matName} · ${coreName}</div>
+    </div>
+    <div class="res-warn">${msg}</div>`;
+  }
+
+  // checks reflect the picked row (or the largest tested row if none)
+  const ref = d.pick || d.rows[d.rows.length-1];
+  const chk=(cls,label,val)=>`<div class="check ${cls}"><div class="ico">${cls==='pass'?'✓':cls==='fail'?'✕':'–'}</div><div class="t">${label}</div><div class="v">${val}</div></div>`;
+  const scCls = ref.passSC===null?'na':(ref.passSC?'pass':'fail');
+  const scVal = d.hasFault? (ref.SminCable.toFixed(1)+' mm² min') : 'skipped';
+  const checks=`<div class="checks">
+    ${chk(ref.passI?'pass':'fail','Current', ref.totalCap.toFixed(0)+' A')}
+    ${chk(ref.passVd?'pass':'fail','Voltage drop', ref.pctVd.toFixed(2)+'%')}
+    ${chk(scCls,'Short circuit', scVal)}
+  </div>`;
+
+  const runsRow = d.mode==='fixed'
+    ? `<div class="summary-row"><span class="k">Parallel runs</span><span class="val">${ref.runs} × ${ref.size} mm²</span></div>
+       <div class="summary-row"><span class="k">Current per cable</span><span class="val">${ref.Iper.toFixed(1)} A</span></div>`
+    : '';
+  const summary=`
+    <div class="summary-row"><span class="k">Design current (I)</span><span class="val">${d.Iload.toFixed(1)} A</span></div>
+    ${runsRow}
+    <div class="summary-row"><span class="k">Derating factor (C)</span><span class="val">${ref.C.toFixed(3)}</span></div>
+    <div class="summary-row"><span class="k">Voltage-drop limit</span><span class="val">${d.vdLimit}%</span></div>`;
+
+  el.innerHTML = head + checks + summary +
+    `<button class="steps-toggle" id="stepsToggle">
+       <span>Show calculation steps</span>
+       <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+     </button>
+     <div class="steps-body" id="stepsBody"><div class="steps-inner">${buildSteps(d)}</div></div>`;
+
+  // toggle wiring
+  const tog=document.getElementById('stepsToggle');
+  const body=document.getElementById('stepsBody');
+  tog.onclick=()=>{
+    const open=tog.classList.toggle('open');
+    tog.querySelector('span').textContent= open?'Hide calculation steps':'Show calculation steps';
+    body.style.maxHeight= open? body.scrollHeight+'px':'0';
+  };
+}
+
+function buildSteps(d){
+  const ref=d.pick||d.rows[d.rows.length-1];
+  const sin=d.sinTheta;
+  let html='';
+
+  // Step 1 — current
+  html+=`<div class="step">
+    <h4>Step 1 — Design (full-load) current</h4>
+    <div class="desc">Three-phase current from load power, voltage, power factor${d.motor?' and motor efficiency':''}.</div>
+    <div class="formula">I = P / (√3 · V · cosθ${d.motor?' · η':''})</div>
+    <div class="formula">I = ${d.P.toFixed(0)} / (1.732 · ${d.V} · ${d.pf}${d.motor?' · '+d.eff:''}) = <span class="res">${d.Iload.toFixed(2)} A</span></div>
+  </div>`;
+
+  // Step 2 — base rating
+  const envName=d.install==='ground'?'in ground':'in air';
+  html+=`<div class="step">
+    <h4>Step 2 — Base current rating</h4>
+    <div class="desc">From the EIL current-rating tables for ${({multi:'3/4/5-core',two:'2-core',single:'three single-core'})[d.coreSel]} ${d.matName} cables, ${envName}. Base rating for the selected size ${ref.size} mm² is shown; the full sweep is in Step 6.</div>
+    <table class="ftable">
+      <tr><td>Size</td><td>${ref.size} mm²</td></tr>
+      <tr><td>Base rating (table)</td><td>${ref.base} A</td></tr>
+    </table>
+  </div>`;
+
+  // Step 3 — derating
+  let drRows='';
+  if(d.install==='ground'){
+    drRows=`
+      <tr><td>Cₛ — ground temp (${d.temp}°C)</td><td>${d.dr.Cs.toFixed(3)}</td></tr>
+      <tr><td>C_g — grouping (${d.grp} cables)</td><td>${d.dr.Cg.toFixed(3)}</td></tr>
+      <tr><td>C_d — depth (${d.depth} mm)</td><td>${ref.Cd.toFixed(3)}</td></tr>
+      <tr><td>Cₜ — soil resistivity (${d.soil})</td><td>${d.dr.Ct.toFixed(3)}</td></tr>`;
+  } else if(d.install==='tray'){
+    drRows=`
+      <tr><td>Cₐ — air temp (${d.temp}°C)</td><td>${d.dr.Ca.toFixed(3)}</td></tr>
+      <tr><td>C_g — grouping (${d.grp} cables)</td><td>${d.dr.Cg.toFixed(3)}</td></tr>
+      <tr><td>C_r — solar</td><td>${d.dr.Cr.toFixed(3)}</td></tr>`;
+  } else {
+    drRows=`
+      <tr><td>Cₐ — air temp (${d.temp}°C)</td><td>${d.dr.Ca.toFixed(3)}</td></tr>
+      <tr><td>C_g — grouping (${d.grp} cables)</td><td>${d.dr.Cg.toFixed(3)}</td></tr>`;
+  }
+  const formula=d.install==='ground'?'C = Cₛ · C_g · C_d · Cₜ':(d.install==='tray'?'C = Cₐ · C_g · C_r':'C = Cₐ · C_g');
+  const runs=ref.runs;
+  const runTxt = (d.mode==='fixed' && runs>1)? ` × ${runs} runs` : '';
+  const capLine = (d.mode==='fixed' && runs>1)
+    ? `<div class="formula">Total capacity = I_eff,1 · n = ${ref.IeffPer.toFixed(1)} · ${runs} = <span class="res">${ref.totalCap.toFixed(1)} A</span>  ${ref.passI?'≥':'<'}  I = ${d.Iload.toFixed(1)} A</div>`
+    : `<div class="formula">I_eff = ${ref.base} · ${ref.C.toFixed(3)} = <span class="res">${ref.IeffPer.toFixed(1)} A</span>  ${ref.passI?'≥':'<'}  I = ${d.Iload.toFixed(1)} A</div>`;
+  html+=`<div class="step">
+    <h4>Step 3 — Derating &amp; effective capacity</h4>
+    <div class="desc">Table ratings assume ideal conditions; multiply by correction factor C for the real installation (${({ground:'buried',tray:'overhead trays',trench:'RCC trench'})[d.install]}).${(d.mode==='fixed'&&runs>1)?` With ${runs} parallel runs, total capacity is n × the single-cable capacity.`:''}</div>
+    <div class="formula">${formula}</div>
+    <table class="ftable">${drRows}<tr><td><b>C (combined)</b></td><td><b>${ref.C.toFixed(3)}</b></td></tr></table>
+    <div class="formula">I_eff,1 (one cable) = ${ref.base} · ${ref.C.toFixed(3)} = <span class="res">${ref.IeffPer.toFixed(1)} A</span></div>
+    ${capLine}
+    <span class="verdict ${ref.passI?'ok':'no'}">${ref.passI?'✓ Current capacity OK':'✕ Insufficient capacity'}</span>
+  </div>`;
+
+  // Step 4 — voltage drop
+  const vdParallel = (d.mode==='fixed' && runs>1)
+    ? `<div class="formula">With ${runs} parallel runs: V_d = ${ref.VdSingle.toFixed(2)} / ${runs} = <span class="res">${ref.totVd.toFixed(2)} V</span></div>`
+    : '';
+  html+=`<div class="step">
+    <h4>Step 4 — Voltage drop</h4>
+    <div class="desc">R is corrected from 20°C to the 90°C XLPE operating temperature using R₉₀ = R₂₀·[1+α(90−20)], with α = ${d.alpha} for ${d.matName.toLowerCase()} (factor ${d.tempCorr.toFixed(4)}). X is taken as published.${(d.mode==='fixed'&&runs>1)?' Parallel runs share the current, so the drop divides by the number of runs.':''}</div>
+    <table class="ftable">
+      <tr><td>R₉₀ (corrected)</td><td>${sig(ref.r90)} Ω/km</td></tr>
+      <tr><td>X (reactance)</td><td>${ref.x} Ω/km</td></tr>
+      <tr><td>sinθ</td><td>${sin.toFixed(3)}</td></tr>
+    </table>
+    <div class="formula">V_d = √3 · I · L · (R·cosθ + X·sinθ)</div>
+    <div class="formula">V_d${(d.mode==='fixed'&&runs>1)?' (1 run)':''} = 1.732 · ${d.Iload.toFixed(1)} · ${d.L} · (${f4(ref.r90/1000)}·${d.pf} + ${f4(ref.x/1000)}·${sin.toFixed(2)}) = <span class="res">${ref.VdSingle.toFixed(2)} V</span></div>
+    ${vdParallel}
+    <div class="formula">%V_d = ${ref.totVd.toFixed(2)} / ${d.V} × 100 = <span class="res">${ref.pctVd.toFixed(2)}%</span>  (limit ${d.vdLimit}%)</div>
+    <span class="verdict ${ref.passVd?'ok':'no'}">${ref.passVd?'✓ Within limit':'✕ Exceeds limit'}</span>
+  </div>`;
+
+  // Step 5 — short circuit
+  if(d.hasFault){
+    const perCable = (d.mode==='fixed' && runs>1)
+      ? `<div class="desc" style="margin-top:8px">Fault current splits across ${runs} runs → ${(d.Ifault/runs).toFixed(0)} A per cable.</div>`
+      : '';
+    html+=`<div class="step">
+      <h4>Step 5 — Short-circuit withstand</h4>
+      <div class="desc">Minimum cross-section to survive the fault before the breaker clears. K = ${K_SC[d.mat]} for ${d.matName.toLowerCase()} (XLPE).</div>
+      ${perCable}
+      <div class="formula">S_min = (I_fault${(d.mode==='fixed'&&runs>1)?'/n':''} · √t) / K = (${(d.Ifault/runs).toFixed(0)} · √${d.t}) / ${K_SC[d.mat]} = <span class="res">${ref.SminCable.toFixed(1)} mm²</span></div>
+      <div class="formula">Selected ${ref.size} mm² ${ref.passSC?'≥':'<'} ${ref.SminCable.toFixed(1)} mm²</div>
+      <span class="verdict ${ref.passSC?'ok':'no'}">${ref.passSC?'✓ Withstands fault':'✕ Too small for fault'}</span>
+    </div>`;
+  } else {
+    html+=`<div class="step">
+      <h4>Step 5 — Short-circuit withstand</h4>
+      <div class="desc">Skipped — no fault current entered.</div>
+    </div>`;
+  }
+
+  // Step 6 — selection sweep
+  const col1 = d.mode==='fixed'? 'Runs' : 'Size';
+  let sweep=`<div class="sweep"><table><tr>
+    <th>${col1}</th><th>Cap (A)</th><th>%V_d</th>${d.hasFault?'<th>S.C.</th>':''}<th>Verdict</th></tr>`;
+  for(const r of d.rows){
+    const isPick = d.pick && r.size===d.pick.size && r.runs===d.pick.runs;
+    const cls=isPick?'pick':'';
+    const scCell=d.hasFault?`<td class="${r.passSC?'yes':'no'}">${r.passSC?'✓':'✕'}</td>`:'';
+    const label = d.mode==='fixed'? `${r.runs} × ${r.size}` : r.size;
+    sweep+=`<tr class="${cls}">
+      <td>${label}</td>
+      <td class="${r.passI?'yes':'no'}">${r.totalCap.toFixed(0)}</td>
+      <td class="${r.passVd?'yes':'no'}">${r.pctVd.toFixed(2)}</td>
+      ${scCell}
+      <td class="${r.passAll?'yes':'no'}">${r.passAll?'PASS':'—'}</td>
+    </tr>`;
+  }
+  sweep+=`</table></div>`;
+  html+=`<div class="step">
+    <h4>Step 6 — ${d.mode==='fixed'?'Number of runs':'Size selection'}</h4>
+    <div class="desc">${d.mode==='fixed'
+      ? `The result is the fewest parallel runs of ${d.fixedSize} mm² that pass every applicable check (highlighted).`
+      : 'The chosen size is the smallest standard cable passing every applicable check (highlighted).'}</div>
+    ${sweep}
+  </div>`;
+
+  return html;
+}
+
+/* ============================================================
+   WIRE BUTTONS
+   ============================================================ */
+document.getElementById('calcBtn').onclick=()=>{
+  if(!validate()) return;
+  const d=compute();
+  render(d);
+  if(window.innerWidth<=920){
+    document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+};
+
+document.getElementById('resetBtn').onclick=()=>{
+  document.getElementById('power').value=75;
+  document.getElementById('voltage').value=415;
+  document.getElementById('pf').value=0.86;
+  document.getElementById('eff').value=0.95; document.getElementById('eff').disabled=false; document.getElementById('effField').style.opacity=1;
+  document.getElementById('length').value=200;
+  document.getElementById('group').value=9;
+  document.getElementById('temp').value=45;
+  document.getElementById('vdLimit').value=5.5;
+  document.getElementById('soil').value=1.5;
+  document.getElementById('depth').value=1200;
+  document.getElementById('fault').value='';
+  document.getElementById('loadType').value='motor';
+  document.getElementById('cores').value='multi';
+  document.getElementById('install').value='tray';
+  document.getElementById('ftime').value='0.2';
+  // toggles
+  document.querySelectorAll('#powerUnitSeg button').forEach((x,i)=>x.classList.toggle('on',i===0)); S.powerUnit='kW';
+  document.getElementById('powerUnit').textContent='kW';
+  document.querySelectorAll('#matSeg button').forEach((x,i)=>x.classList.toggle('on',i===0)); S.mat='al';
+  document.querySelectorAll('#vChips .chip').forEach((x,i)=>x.classList.toggle('on',i===0));
+  document.querySelectorAll('#modeSeg button').forEach((x,i)=>x.classList.toggle('on',i===0)); S.mode='auto';
+  document.getElementById('fixedSizeField').style.display='none';
+  populateFixedSizes();
+  document.querySelectorAll('.field').forEach(f=>f.classList.remove('invalid'));
+  syncInstall();
+  document.getElementById('resultContent').style.display='none';
+  document.getElementById('emptyState').style.display='block';
+};
+
+// run once on load so users see a result immediately
+document.getElementById('calcBtn').click();
+</script>
+</body>
+</html>
